@@ -1,0 +1,21 @@
+🛠️ 1. 准备编译环境
+首先，确保系统安装了编译 SDR++ 插件所需的依赖库：
+sudo apt update
+sudo apt install cmake build-essential libfftw3-dev libvolk2-dev libglfw3-dev libglew-dev libzstd-dev -y
+🛠️ 2. 拉取 SDR++ 源码与 APRS 插件
+我们需要下载 SDR++ 的主程序框架来构建插件环境：
+cd ~
+git clone https://github.com/AlexandreRouma/SDRPlusPlus.git
+cd SDRPlusPlus
+🛠️ 3. 开启并编译解码插件
+SDR++ 的 APRS 解码通常属于 Packet Decoder 模块。我们需要在编译配置中显式开启它：
+mkdir build
+cd build
+# 配置编译选项，重点开启 PACKET_DECODER (SDR++ 的 APRS 解码器通常在该模块内)
+cmake .. -DOPT_BUILD_PACKET_DECODER=ON -DOPT_BUILD_NEW_PORTAUDIO_SINK=ON
+# 仅编译插件模块（为了节省 uConsole 的 CPU 和时间）
+make packet_decoder -j4
+🛠️ 4. 手动安装插件到系统目录
+编译完成后，会生成一个 .so 动态库文件。你需要将其移动到 SDR++ 的插件扫描路径下：
+# 找到生成的 .so 文件 (通常在 build 目录下的某个子目录)
+sudo cp decoder_modules/packet_decoder/packet_decoder.so /usr/lib/sdrpp/plugins/
